@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  admin_id                         String                  @id @default(uuid())
+  email                            String                  @unique
+  password_has                     String
+  full_name                        String
+  permission_level                 PermissionLevel         @default(ADMIN)
+  verified_participant_submissions ParticipantSubmission[]
+  verified_submissions             SubmittedDocument[]
+}
+
+model Participant {
+  participant_id            String                  @id @default(uuid())
+  email                     String                  @unique
+  password_hash             String
+  full_name                 String                  @db.VarChar(255)
+  institution               String
+  verification_status       VerificationStatus      @default(UNVERIFIED)
+  discord_id                String?
+  jurusan                   String?
+  no_wa                     String?
+  tanggal_lahir             DateTime?
+  email_verification_status VerificationStatus      @default(UNVERIFIED)
+  alamat                    String?
+  NIM                       String?
+  reset_token               String?
+  reset_token_expires       DateTime?
+  cp_accounts               CPAccount[]
+  notifications             Notification[]
+  participant_submission    ParticipantSubmission[]
+  leading_teams             Team[]                  @relation("TeamLeader")
+  team_members              TeamMember[]
+}
+
+model CompetitionType {
+  type_id      String        @id @default(uuid())
+  type_name    String
+  competitions Competition[]
+}
+
+model Competition {
+  competition_id      String             @id @default(uuid())
+  competition_type_id String
+  competition_name    String
+  description         String?
+  registration_fee    Decimal
+  team_capacity       Int
+  start_date          DateTime
+  end_date            DateTime
+  whatsapp_group_link String?
+  competition_type    CompetitionType    @relation(fields: [competition_type_id], references: [type_id])
+  requiredDocument    RequiredDocument[]
+  teams               Team[]
+}
+
+model Team {
+  team_id            String              @id @default(uuid())
+  team_name          String
+  competition_id     String
+  leader_id          String
+  join_code          String              @unique
+  team_status        VerificationStatus  @default(UNVERIFIED)
+  lolos              Boolean?            @default(false)
+  submitted_document SubmittedDocument[]
+  competition        Competition         @relation(fields: [competition_id], references: [competition_id])
+  leader             Participant         @relation("TeamLeader", fields: [leader_id], references: [participant_id])
+  team_members       TeamMember[]
+  transaction_team   Transaction[]
+}
+
+model TeamMember {
+  team_member_id String      @id @default(uuid())
+  team_id        String
+  participant_id String
+  participant    Participant @relation(fields: [participant_id], references: [participant_id])
+  team           Team        @relation(fields: [team_id], references: [team_id])
+
+  @@unique([team_id, participant_id])
+}
+
+model RequiredDocument {
+  document_id        String              @id @default(uuid())
+  competition_id     String
+  document_name      String
+  description        String
+  competition        Competition         @relation(fields: [competition_id], references: [competition_id])
+  submitted_document SubmittedDocument[]
+}
+
+model SubmittedDocument {
+  submission_id        String             @id @default(uuid())
+  team_id              String
+  required_document_id String
+  file_path_or_link    String
+  verification_status  VerificationStatus @default(UNVERIFIED)
+  admin_notes          String
+  verified_by_id       String?
+  google_drive_link    String?
+  required_document    RequiredDocument   @relation(fields: [required_document_id], references: [document_id])
+  team                 Team               @relation(fields: [team_id], references: [team_id])
+  verified_by          Admin?             @relation(fields: [verified_by_id], references: [admin_id])
+
+  
+}
+
+model Transaction {
+  transaction_id     String        @id @default(uuid())
+  team_id            String
+  midtrans_order_id  String        @unique
+  payment_proof      String
+  amount             Decimal
+  transaction_status PaymentStatus @default(PENDING)
+  payment_type       String
+  payment_link       String?
+  team               Team          @relation(fields: [team_id], references: [team_id])
+}
+
+model ParticipantRequirement {
+  participant_requirement_id String                  @id @default(uuid())
+  requirement_name           String
+  description                String
+  participant_submission     ParticipantSubmission[]
+}
+
+model ParticipantSubmission {
+  submission_participant_id          String                 @id @default(uuid())
+  participant_id                     String
+  participant_requirement_id         String
+  participant_submission_file_path   String
+  status_participant_submission      VerificationStatus     @default(PENDING)
+  admin_notes_participant_submission String
+  verified_by_id                     String?
+  participant                        Participant            @relation(fields: [participant_id], references: [participant_id])
+  participant_requirement            ParticipantRequirement @relation(fields: [participant_requirement_id], references: [participant_requirement_id])
+  verified_by                        Admin?                 @relation(fields: [verified_by_id], references: [admin_id])
+
+  @@unique([participant_id, participant_requirement_id])
+}
+
+model Notification {
+  notification_id String           @id @default(uuid())
+  participant_id  String
+  title           String
+  message         String
+  type            NotificationType
+  is_read         Boolean          @default(false)
+  created_at      DateTime         @default(now())
+  updated_at      DateTime         @updatedAt
+  related_id      String?
+  action_url      String?
+  participant     Participant      @relation(fields: [participant_id], references: [participant_id])
+}
+
+model CPAccount {
+  cp_account_id String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username      String      @unique @db.VarChar(255)
+  password      String      @db.VarChar(255)
+  leader_id     String      @db.VarChar(255)
+  leader        Participant @relation(fields: [leader_id], references: [participant_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+enum PermissionLevel {
+  ADMIN
+  SUPERADMIN
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  EXPIRED
+}
+
+enum NotificationType {
+  VERIFICATION_APPROVED
+  VERIFICATION_REJECTED
+  TEAM_INVITATION
+  SUBMISSION_VERIFIED
+  SUBMISSION_REJECTED
+  TEAM_MEMBER_JOINED
+  COMPETITION_REMINDER
+}

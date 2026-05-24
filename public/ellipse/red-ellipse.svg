@@ -1,0 +1,20 @@
+<svg width="1318" height="848" viewBox="0 0 1318 848" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.2" filter="url(#filter0_f_818_1075)">
+<ellipse cx="612.004" cy="424.11" rx="521" ry="184.5" transform="rotate(-15.0066 612.004 424.11)" fill="url(#paint0_linear_818_1075)" fill-opacity="0.6"/>
+<path d="M568.116 260.391C705.879 223.46 835.284 209.991 932.888 217.662C981.76 221.503 1021.81 230.582 1050.77 244.045C1079.83 257.552 1095.75 274.456 1100.75 293.092C1105.74 311.728 1100.41 334.329 1082.01 360.56C1063.66 386.705 1033.52 414.599 993.126 442.371C912.447 497.834 793.657 550.899 655.893 587.83C518.129 624.76 388.725 638.229 291.121 630.558C242.248 626.717 202.2 617.639 173.237 604.175C144.179 590.668 128.257 573.764 123.261 555.129C118.265 536.493 123.598 513.891 142.003 487.66C160.348 461.515 190.485 433.622 230.883 405.85C311.562 350.386 430.352 297.321 568.116 260.391Z" stroke="url(#paint1_linear_818_1075)" stroke-opacity="0.2" stroke-width="30"/>
+</g>
+<defs>
+<filter id="filter0_f_818_1075" x="-93.5247" y="0.587891" width="1411.06" height="847.045" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="100" result="effect1_foregroundBlur_818_1075"/>
+</filter>
+<linearGradient id="paint0_linear_818_1075" x1="612.004" y1="239.61" x2="612.004" y2="608.61" gradientUnits="userSpaceOnUse">
+<stop offset="1" stop-color="#7225FD"/>
+</linearGradient>
+<linearGradient id="paint1_linear_818_1075" x1="564.232" y1="245.902" x2="659.777" y2="602.318" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F029A6"/>
+<stop offset="1" stop-color="#F5F5F5"/>
+</linearGradient>
+</defs>
+</svg>
